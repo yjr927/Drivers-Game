@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ride Share Sandbox</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=UnifrakturCook:wght@700&family=VT323&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="page-bg"></div>
+  <main class="game-shell" id="gameShell" data-theme="uber">
+    <header class="topbar glass">
+      <div>
+        <p class="eyebrow" id="editionRibbon">Morning Edition</p>
+        <h1>Ride Share Sandbox</h1>
+      </div>
+      <div class="topbar-stats">
+        <div class="stat-pill"><span>Day</span><strong id="dayLabel">1</strong></div>
+        <div class="stat-pill"><span>Hourglass</span><strong id="countdownLabel">01:30</strong></div>
+        <div class="stat-pill"><span>Time</span><strong id="timeLabel">06:00</strong></div>
+        <div class="stat-pill"><span>Capital</span><strong id="capitalLabel">$120.00</strong></div>
+        <div class="stat-pill"><span>Net</span><strong id="netLabel">$0.00</strong></div>
+      </div>
+    </header>
+
+    <section id="newsOverlay" class="overlay active" aria-live="polite">
+      <div id="newsCard" class="overlay-card glass newspaper unfold-card">
+        <p class="paper-banner">New York Morning Time</p>
+        <p class="edition-tag" id="newsEditionTag">MORNING PAPER</p>
+        <h2>Morning NYC Transportation Report</h2>
+        <p class="overlay-subtitle">Policy and market conditions are now live. Review before choosing a platform.</p>
+        <div id="newsFeed" class="news-feed"></div>
+        <button id="continueFromNews" class="btn primary">Choose Platform</button>
+      </div>
+    </section>
+
+    <section id="platformOverlay" class="overlay hidden">
+      <div id="platformCard" class="overlay-card glass newspaper unfold-card">
+        <h2 class="platform-title-center">Select Your Platform</h2>
+        <p class="overlay-subtitle">Switching later causes cooldown, temporary ride invisibility, and opportunity cost.</p>
+        <div class="platform-grid">
+          <button class="platform-card uber" data-platform="uber">
+            <h3>Uber</h3>
+            <p>High demand, high competition</p>
+            <small>Black car, surge-prone fares</small>
+          </button>
+          <button class="platform-card lyft" data-platform="lyft">
+            <h3>Lyft</h3>
+            <p>Balanced demand, bonus opportunities</p>
+            <small>Pink car, incentive-focused payouts</small>
+          </button>
+          <button class="platform-card taxi" data-platform="taxi">
+            <h3>Taxi</h3>
+            <p>Stable pricing, predictable demand</p>
+            <small>Yellow cab, resilient baseline rides</small>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section id="controlsOverlay" class="overlay hidden">
+      <div id="controlsCard" class="overlay-card glass newspaper unfold-card">
+        <p class="paper-banner">New York Morning Time</p>
+        <p class="edition-tag">DRIVER BRIEFING</p>
+        <h2>Driving Instructions</h2>
+        <p class="overlay-subtitle">Use <kbd>WASD</kbd> or <kbd>Arrow Keys</kbd>. Pick up matching rides, then complete drop-off.</p>
+        <p class="overlay-subtitle">Every tile costs money. Route efficiency matters.</p>
+        <button id="startDrivingBtn" class="btn primary">Start Driving</button>
+      </div>
+    </section>
+
+    <section id="analyticsOverlay" class="overlay hidden">
+      <div id="analyticsCard" class="overlay-card analytics glass newspaper unfold-card">
+        <p class="paper-banner">New York Night Time</p>
+        <p class="edition-tag" id="analyticsEditionTag">EVENING EDITION</p>
+        <h2>End-of-Day Analytics</h2>
+        <p id="analyticsSummary" class="overlay-subtitle"></p>
+        <div class="analytics-grid">
+          <article class="card"><h3>Final Ranking</h3><p id="finalRank">-</p></article>
+          <article class="card"><h3>Total Earnings</h3><p id="finalEarnings">-</p></article>
+          <article class="card"><h3>Rides Completed</h3><p id="finalRides">-</p></article>
+          <article class="card"><h3>Fuel / Movement Cost</h3><p id="finalCosts">-</p></article>
+          <article class="card"><h3>Net Profit</h3><p id="finalProfit">-</p></article>
+          <article class="card"><h3>Platform Used Most</h3><p id="platformUsedMost">-</p></article>
+          <article class="card"><h3>Best Platform Today</h3><p id="bestPlatform">-</p></article>
+        </div>
+        <div class="chart-row">
+          <div class="chart-card">
+            <h3>Demand: Uber / Lyft / Taxi</h3>
+            <canvas id="demandChart" width="360" height="160"></canvas>
+          </div>
+          <div class="chart-card">
+            <h3>Driver Supply</h3>
+            <canvas id="supplyChart" width="360" height="160"></canvas>
+          </div>
+          <div class="chart-card">
+            <h3>Market Share</h3>
+            <canvas id="shareChart" width="360" height="160"></canvas>
+          </div>
+        </div>
+        <div id="economicExplanation" class="explanation"></div>
+        <button id="nextDayBtn" class="btn primary">Start Next Day</button>
+      </div>
+    </section>
+
+    <section class="content-grid">
+      <section class="map-wrap glass">
+        <canvas id="gameCanvas" width="920" height="560"></canvas>
+        <div class="map-overlay">
+          <div class="legend-row">
+            <button id="leftMenuToggle" class="hud-toggle">Market Menu</button>
+            <div class="legend">
+              <span><i class="dot uber"></i>Uber Ride</span>
+              <span><i class="dot lyft"></i>Lyft Ride</span>
+              <span><i class="dot taxi"></i>Taxi Ride</span>
+              <span><i class="dot dest"></i>Dropoff</span>
+            </div>
+            <button id="rightMenuToggle" class="hud-toggle hidden-toggle">Leaderboard Menu</button>
+          </div>
+          <div id="eventToast" class="event-toast"></div>
+          <div id="phaseStatus" class="phase-chip">Awaiting platform selection...</div>
+          <div id="centerPopup" class="center-popup hidden"></div>
+        </div>
+      </section>
+
+      <aside id="leftSidebar" class="sidebar left glass dropdown-sidebar">
+        <div class="sidebar-head">
+          <h2>Live Market</h2>
+          <button id="leftSidebarToggle" class="btn ghost">Open</button>
+        </div>
+        <div class="sidebar-body">
+          <div class="metrics" id="marketMetrics"></div>
+
+          <div class="panel">
+            <h3>Platform</h3>
+            <div class="current-platform-row">
+              <span id="currentPlatformLabel">Uber</span>
+              <button id="switchPlatformBtn" class="btn ghost">Switch</button>
+            </div>
+            <p id="switchCooldownLabel">No cooldown</p>
+          </div>
+
+          <div class="panel">
+            <h3>Route Planning Tips</h3>
+            <ul>
+              <li>Movement costs money every tile.</li>
+              <li>Target high-demand hotspots.</li>
+              <li>Avoid congestion-heavy Midtown when fees spike.</li>
+            </ul>
+          </div>
+
+          <div class="panel">
+            <h3>Live Notifications</h3>
+            <div id="notifications" class="notifications"></div>
+          </div>
+        </div>
+      </aside>
+
+      <aside id="rightSidebar" class="sidebar right glass dropdown-sidebar right-fixed">
+        <div class="sidebar-head">
+          <h2>Leaderboard</h2>
+          <button id="rightSidebarToggle" class="btn ghost hidden-toggle">Open</button>
+        </div>
+        <div class="sidebar-body">
+          <ol id="leaderboard" class="leaderboard"></ol>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
